@@ -1,0 +1,30 @@
+{
+  "workspaceRbacBindings": [
+    "analytics"
+  ],
+  "runtimeServiceAccountName": "prokrust-connector-runtime-databricks",
+  "runtimeTokenAudiences": [
+    "databricks-retail"
+  ],
+  "runtimeSourceTokenAudience": "databricks-retail",
+  "providerConfig": {
+    "bindings": [
+      {
+        "namespace": "analytics",
+        "connection": {
+          "workspaceHost": "dbc-1234abcd-1234.cloud.databricks.com",
+          "warehouseId": "0123456789abcdef",
+          "catalog": "main",
+          "schemas": [
+            "retail"
+          ],
+          "authMode": "federation",
+          "principal": "11111111-2222-3333-4444-555555555555"
+        },
+        "storageHosts": [
+          "example-results.s3.us-east-1.amazonaws.com"
+        ]
+      }
+    ]
+  }
+}

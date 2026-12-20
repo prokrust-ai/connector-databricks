@@ -1,0 +1,21 @@
+{
+  "apiVersion": "sources.prokrust.ai/v1beta1",
+  "kind": "DatabricksConnection",
+  "metadata": {
+    "name": "retail",
+    "namespace": "analytics"
+  },
+  "spec": {
+    "workspaceHost": "dbc-1234abcd-1234.cloud.databricks.com",
+    "warehouseId": "0123456789abcdef",
+    "catalog": "main",
+    "schemas": [
+      "retail"
+    ],
+    "authMode": "token",
+    "principal": "analyst@example.org",
+    "credentialsSecretRef": {
+      "name": "retail-reader"
+    }
+  }
+}
