@@ -405,3 +405,31 @@ fn retail_arrow_round_trip() {
         println!("{name} {offset}");
     }
 }
+
+#[test]
+fn regional_result_storage_requires_exact_installer_pin() {
+    let host = "us-west-2.storage.cloud.databricks.com";
+    let link = format!("https://{host}/part?sig=example");
+    assert!(source().api.storage_url(&link).is_err());
+    let mut cfg = binding();
+    cfg["bindings"][0]["storageHosts"] = json!([host]);
+    let db = config(example(), cfg.clone(), "analytics", 7).unwrap();
+    assert!(db.api.storage_url(&link).is_ok());
+    assert!(
+        db.api
+            .storage_url(&link.replace("us-west-2", "us-east-1"))
+            .is_err()
+    );
+    assert!(db.api.storage_url(&link.replace(host, STORAGE)).is_err());
+    for forbidden in [
+        "storage.cloud.databricks.com",
+        "us-west-2.storage.cloud.databricks.com.example.org",
+        "other.us-west-2.storage.cloud.databricks.com",
+        "workspace.storage.cloud.databricks.com",
+        "*.storage.cloud.databricks.com",
+        WORKSPACE,
+    ] {
+        cfg["bindings"][0]["storageHosts"] = json!([forbidden]);
+        assert!(config(example(), cfg.clone(), "analytics", 7).is_err());
+    }
+}
