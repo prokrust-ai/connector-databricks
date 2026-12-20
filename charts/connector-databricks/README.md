@@ -41,7 +41,10 @@ approved SQL result storage hosts on TCP 443. Use a network provider with
 DNS-aware policies or maintain approved IP ranges. Clients use verified HTTPS
 without redirects or environment proxies. Verify the workspace permits
 `EXTERNAL_LINKS`. The provider recognizes commercial S3, Azure Blob and DFS,
-and Google Cloud Storage result hosts.
+Google Cloud Storage, and regional Databricks result storage hosts such
+as `us-west-2.storage.cloud.databricks.com`. Pin the full result hostname
+returned by the workspace. Wildcards and automatic region expansion are
+disabled. Never copy the signed URL into these values.
 
 The default runtime permits two concurrent partitions per replica and two
 concurrent control operations. Keep timeouts and query budgets aligned with

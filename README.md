@@ -59,7 +59,8 @@ It checks the manifest for truncation, chunk order and totals. One statement
 defines the snapshot of one table. Separate scans have independent snapshots.
 
 A partition loads a fresh signed URL by statement ID and chunk index. The
-storage client sends no workspace authorization. URLs, credentials and vendor
+storage client sends no workspace authorization. Pin each result hostname
+in the installer binding, including any regional Databricks storage host. URLs, credentials and vendor
 error bodies stay out of descriptors and logs. A replica can resume the same
 result while the statement remains available and the connection's shared key
 is unchanged. The provider caps reuse at ten minutes. An expired or changed

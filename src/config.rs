@@ -122,6 +122,14 @@ fn storage_host(host: &str) -> bool {
         })
         && (host == "storage.googleapis.com"
             || host.ends_with(".storage.googleapis.com")
+            || host
+                .strip_suffix(".storage.cloud.databricks.com")
+                .is_some_and(|region| {
+                    !region.contains('.')
+                        && region
+                            .rsplit_once('-')
+                            .is_some_and(|(_, number)| number.bytes().all(|b| b.is_ascii_digit()))
+                })
             || host.ends_with(".blob.core.windows.net")
             || host.ends_with(".dfs.core.windows.net")
             || (host.ends_with(".amazonaws.com")
