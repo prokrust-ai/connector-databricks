@@ -1,0 +1,177 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "workspaceRbacBindings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+      }
+    },
+    "runtimeServiceAccountManagers": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "providerConfig": {
+      "type": "object",
+      "required": [
+        "bindings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bindings": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "namespace",
+              "connection",
+              "storageHosts"
+            ],
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+              },
+              "connection": {
+                "type": "object",
+                "properties": {
+                  "workspaceHost": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "pattern": "^([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?[.])+(cloud[.]databricks[.]com|azuredatabricks[.]net|gcp[.]databricks[.]com)$"
+                  },
+                  "warehouseId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$",
+                    "maxLength": 16
+                  },
+                  "catalog": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "schemas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    }
+                  },
+                  "authMode": {
+                    "type": "string",
+                    "enum": [
+                      "federation",
+                      "token",
+                      "oauthM2M"
+                    ]
+                  },
+                  "principal": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^[a-zA-Z0-9_+@.-]+$"
+                  },
+                  "credentialsSecretRef": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253,
+                        "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$|^[a-z0-9]$",
+                        "description": "Name of the referenced workspace resource."
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "workspaceHost",
+                  "warehouseId",
+                  "catalog",
+                  "schemas",
+                  "authMode",
+                  "principal"
+                ],
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "authMode": {
+                      "const": "federation"
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "credentialsSecretRef"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "credentialsSecretRef"
+                  ]
+                },
+                "oneOf": [
+                  {
+                    "properties": {
+                      "authMode": {
+                        "const": "token"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "authMode": {
+                        "enum": [
+                          "federation",
+                          "oauthM2M"
+                        ]
+                      },
+                      "principal": {
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      }
+                    }
+                  }
+                ]
+              },
+              "storageHosts": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?[.])+[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
